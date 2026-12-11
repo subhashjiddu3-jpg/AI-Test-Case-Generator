@@ -1,0 +1,247 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Test Case Generator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 22px 8%;
+        }
+
+        header h2 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin-bottom: 0;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            color: #172554;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 15px;
+            margin-top: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 13px 22px;
+            border-radius: 7px;
+            margin-top: 15px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .download {
+            display: inline-block;
+            background: #15803d;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            margin-bottom: 15px;
+        }
+
+        .download:hover {
+            background: #166534;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 650px;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .container {
+                margin-top: 20px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>AI Test Case Generator</h2>
+    <p>Smart Software Testing Assistant</p>
+</header>
+
+<div class="container">
+
+    <div class="welcome">
+        <h1>Welcome to Your Dashboard</h1>
+        <p>Enter software requirements and generate test cases.</p>
+    </div>
+
+    <div class="card">
+        <h2>Enter Software Requirement</h2>
+
+        <form method="POST">
+
+{% if error %}
+    <div style="
+        background-color: #ffe5e5;
+        color: #b00020;
+        padding: 15px;
+        margin-top: 15px;
+        border-radius: 8px;
+    ">
+        {{ error }}
+    </div>
+{% endif %}
+
+            {% csrf_token %}
+
+            <textarea
+                name="requirement"
+                placeholder="Example: The user should log in using a valid username and password."
+                required>{{ requirement }}</textarea>
+
+            <button type="submit">
+                Generate Test Cases
+            </button>
+        </form>
+    </div>
+
+    {% if requirement %}
+
+    <div class="card">
+        <h2>Submitted Requirement</h2>
+        <p>{{ requirement }}</p>
+    </div>
+
+    <div class="card">
+        <h2>Generated Test Cases</h2>
+
+        <p>Total Test Cases: {{ test_cases|length }}</p>
+
+        <a class="download" href="{% url 'export_csv' %}">
+            Download CSV
+        </a>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Test Case ID</th>
+                        <th>Test Case Title</th>
+                        <th>Test Type</th>
+                        <th>Expected Result</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for test in test_cases %}
+                    <tr>
+                        <td>TC{{ forloop.counter }}</td>
+                        <td>{{ test.title }}</td>
+                        <td>{{ test.type }}</td>
+                        <td>{{ test.expected }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4">No test cases available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    AI Test Case Generator | Built with Python and Django
+</footer>
+
+</body>
+</html>
